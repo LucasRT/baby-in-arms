@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the core
+        run: swift test --package-path BabyInArmsCore
+      - name: Build the app
+        run: >
+          xcodebuild build -project BabyInArms.xcodeproj -scheme BabyInArms
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO
+      - name: Simulate pocket signals
+        run: python3 tools/simulate.py

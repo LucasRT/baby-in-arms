@@ -1,0 +1,223 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		BA0E00000000000000000014 /* BabyInArmsCore in Frameworks */ = {isa = PBXBuildFile; productRef = BA0E00000000000000000013 /* BabyInArmsCore */; };
+		BA0E00000000000000000006 /* BabyInArms.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BabyInArms.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BA0E00000000000000000003 /* BabyInArms */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = BabyInArms;
+			sourceTree = "<group>";
+		};
+		BA0E00000000000000000004 /* Config */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Config;
+			sourceTree = "<group>";
+		};
+		BA0E0000000000000000000A = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA0E00000000000000000014 /* BabyInArmsCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BA0E00000000000000000009 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BA0E0000000000000000000B = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BA0E00000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				BA0E00000000000000000003 /* BabyInArms */,
+				BA0E00000000000000000004 /* Config */,
+				BA0E00000000000000000005 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BA0E00000000000000000005 = {
+			isa = PBXGroup;
+			children = (
+				BA0E00000000000000000006 /* BabyInArms.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		BA0E00000000000000000008 /* BabyInArms */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BA0E0000000000000000000D;
+			buildPhases = (
+				BA0E00000000000000000009 /* Sources */,
+				BA0E0000000000000000000A /* Frameworks */,
+				BA0E0000000000000000000B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BA0E00000000000000000003 /* BabyInArms */,
+			);
+			name = BabyInArms;
+			packageProductDependencies = (
+				BA0E00000000000000000013 /* BabyInArmsCore */,
+			);
+			productName = BabyInArms;
+			productReference = BA0E00000000000000000006 /* BabyInArms.app */;
+			productType = "com.apple.product-type.application";
+		};
+		BA0E00000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2600;
+			};
+			buildConfigurationList = BA0E0000000000000000000C;
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				Base,
+			);
+			mainGroup = BA0E00000000000000000002;
+			packageReferences = (
+				BA0E00000000000000000012 /* XCLocalSwiftPackageReference "BabyInArmsCore" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BA0E00000000000000000005 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BA0E00000000000000000008 /* BabyInArms */,
+			);
+		};
+		BA0E0000000000000000000E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BA0E0000000000000000000F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BA0E00000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/BabyInArms.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucasrt.babyinarms;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		BA0E00000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/BabyInArms.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lucasrt.babyinarms;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		BA0E0000000000000000000C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA0E0000000000000000000E /* Debug */,
+				BA0E0000000000000000000F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BA0E0000000000000000000D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA0E00000000000000000010 /* Debug */,
+				BA0E00000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BA0E00000000000000000012 /* XCLocalSwiftPackageReference "BabyInArmsCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = BabyInArmsCore;
+		};
+		BA0E00000000000000000013 /* BabyInArmsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BabyInArmsCore;
+		};
+	};
+	rootObject = BA0E00000000000000000001 /* Project object */;
+}

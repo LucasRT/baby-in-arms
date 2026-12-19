@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+__pycache__/
+
+# Sensor recordings are personal. Keep them out of a public repo.
+recordings/
+*.csv
