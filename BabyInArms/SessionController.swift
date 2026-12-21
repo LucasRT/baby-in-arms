@@ -8,6 +8,7 @@ struct ActiveSession: Codable, Equatable {
     var babyKg: Double
     var squats: Int?
     var lastSeen: Date
+    var levels: SquatSummary?
 }
 
 @MainActor
@@ -23,6 +24,8 @@ final class SessionController {
     var finished: HoldSession?
     /// CSV of the last session, only when sensor recording is switched on (debug builds).
     private(set) var recordingURL: URL?
+    /// What the sensors and the squat detector saw in the last session (debug builds).
+    private(set) var diagnostics: String?
 
     private let store = SessionStore()
     private let motion = MotionReader()
@@ -45,6 +48,7 @@ final class SessionController {
         active = ActiveSession(start: now, babyKg: AppSettings.babyKg, squats: nil, lastSeen: now)
         finished = nil
         recordingURL = nil
+        diagnostics = nil
         runsWhenLocked = nil
         saveCheckpoint()
 
@@ -66,18 +70,23 @@ final class SessionController {
     func stop() async {
         guard let current = active else { return }
         let end = Date.now
-        let squats = motion.stop()
+        let levels = motion.stop()
         runtime.stop()
         UIDevice.current.isProximityMonitoringEnabled = false
         UIApplication.shared.isIdleTimerDisabled = false
         recordingURL = motion.exportRecording()
+        #if DEBUG
+        diagnostics = "locked-run ready: \(runsWhenLocked.map { "\($0)" } ?? "unknown")\n"
+            + motion.diagnosticsReport()
+        #endif
         active = nil
         store.saveActive(nil)
 
         let walk = await PedometerReader.read(from: current.start, to: end)
         let session = HoldSession(
             start: current.start, end: end, babyKg: current.babyKg,
-            steps: walk?.steps, squats: squats, distanceMeters: walk?.distance
+            steps: walk?.steps, squats: levels?.total, distanceMeters: walk?.distance,
+            levels: levels
         )
         save(session)
         finished = session
@@ -91,17 +100,23 @@ final class SessionController {
         store.saveSessions(sessions)
     }
 
+    /// Records the session set when it happened.
+    func records(of session: HoldSession) -> [HoldRecord] {
+        sessions.records(setBy: session)
+    }
+
     func delete(_ session: HoldSession) {
         sessions.removeAll { $0.id == session.id }
         store.saveSessions(sessions)
     }
 
-    private func update(squats: Int) {
+    private func update(squats levels: SquatSummary) {
         guard var current = active else { return }
         let now = Date.now
-        let changed = current.squats != squats
+        let changed = current.levels != levels
         guard changed || now.timeIntervalSince(current.lastSeen) >= 30 else { return }
-        current.squats = squats
+        current.squats = levels.total
+        current.levels = levels
         current.lastSeen = now
         active = current
         saveCheckpoint()
@@ -116,6 +131,8 @@ final class SessionController {
         store.saveActive(nil)
         // Too short to be worth keeping.
         guard old.lastSeen.timeIntervalSince(old.start) >= 60 else { return }
-        save(HoldSession(start: old.start, end: old.lastSeen, babyKg: old.babyKg, squats: old.squats))
+        save(HoldSession(
+            start: old.start, end: old.lastSeen, babyKg: old.babyKg, squats: old.squats, levels: old.levels
+        ))
     }
 }

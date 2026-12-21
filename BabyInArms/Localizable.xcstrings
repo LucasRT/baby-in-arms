@@ -11,12 +11,22 @@
         }
       }
     },
-    "%@ 负重深蹲 %lld 个": {
+    "%@ 小时": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$lld squats carrying %1$@"
+            "value": "%@ hr"
+          }
+        }
+      }
+    },
+    "%@ 米": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ m"
           }
         }
       }
@@ -51,6 +61,16 @@
         }
       }
     },
+    "%lld 次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld"
+          }
+        }
+      }
+    },
     "%lld 米": {
       "localizations": {
         "en": {
@@ -63,6 +83,16 @@
     },
     "0": {
       "shouldTranslate": false
+    },
+    "6 个月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6M"
+          }
+        }
+      }
     },
     "Baby in Arms": {
       "shouldTranslate": false
@@ -90,6 +120,36 @@
         }
       }
     },
+    "举得最高": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highest lift"
+          }
+        }
+      }
+    },
+    "举高": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifted"
+          }
+        }
+      }
+    },
+    "举高宝宝": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lifted your baby"
+          }
+        }
+      }
+    },
     "你的体重（可不填）": {
       "localizations": {
         "en": {
@@ -100,12 +160,22 @@
         }
       }
     },
-    "力量部分": {
+    "其中": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strength"
+            "value": "Breakdown"
+          }
+        }
+      }
+    },
+    "半蹲": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half"
           }
         }
       }
@@ -116,6 +186,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Only used to estimate calories. Leave it empty and no calories are shown."
+          }
+        }
+      }
+    },
+    "周": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
           }
         }
       }
@@ -180,6 +260,26 @@
         }
       }
     },
+    "当周日均": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily average that week"
+          }
+        }
+      }
+    },
+    "当天": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That day"
+          }
+        }
+      }
+    },
     "录制传感器数据": {
       "localizations": {
         "en": {
@@ -230,12 +330,132 @@
         }
       }
     },
+    "指标": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measure"
+          }
+        }
+      }
+    },
+    "数值": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Value"
+          }
+        }
+      }
+    },
+    "新纪录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New record"
+          }
+        }
+      }
+    },
+    "日均": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily average"
+          }
+        }
+      }
+    },
+    "日期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "时长": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time"
+          }
+        }
+      }
+    },
+    "最快的一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quickest"
+          }
+        }
+      }
+    },
+    "最深一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deepest"
+          }
+        }
+      }
+    },
+    "最长的一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Longest"
+          }
+        }
+      }
+    },
+    "最长的一次是最辛苦的一晚，最快的一次是宝宝长大了一点。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The longest was the hardest night. The quickest means your baby grew up a little."
+          }
+        }
+      }
+    },
+    "月": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        }
+      }
+    },
     "没有“健康”权限，请不要锁屏，否则深蹲会漏记。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Without Health access, please keep the screen unlocked, or squats will be missed."
+          }
+        }
+      }
+    },
+    "没有数据": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data"
           }
         }
       }
@@ -255,17 +475,17 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Squats"
+            "value": "Deep"
           }
         }
       }
     },
-    "深蹲是根据大腿动作估算的，不准可以改。慢慢爬楼梯可能被算进去。": {
+    "深蹲 %lld · 半蹲 %lld · 轻颠 %lld": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Squats are estimated from thigh movement. Change the number if it looks wrong. Slow stair climbing may be counted."
+            "value": "%1$lld deep · %2$lld half · %3$lld light"
           }
         }
       }
@@ -290,22 +510,22 @@
         }
       }
     },
+    "相当于抱着宝宝爬了 %lld 层楼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Like carrying your baby up %lld floors"
+          }
+        }
+      }
+    },
     "粗略估算，仅供留念，不是医疗或健身建议。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "A rough estimate to look back on, not medical or fitness advice."
-          }
-        }
-      }
-    },
-    "约 %lld 个": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "About %lld"
           }
         }
       }
@@ -330,6 +550,16 @@
         }
       }
     },
+    "约 %lld 次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About %lld"
+          }
+        }
+      }
+    },
     "约 %lld 步": {
       "localizations": {
         "en": {
@@ -350,12 +580,32 @@
         }
       }
     },
+    "纪录": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records"
+          }
+        }
+      }
+    },
     "结束": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Finish"
+          }
+        }
+      }
+    },
+    "范围": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Range"
           }
         }
       }
@@ -400,12 +650,72 @@
         }
       }
     },
+    "趋势": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trends"
+          }
+        }
+      }
+    },
     "跟随系统": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "System"
+          }
+        }
+      }
+    },
+    "蹲得最深": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deepest squat"
+          }
+        }
+      }
+    },
+    "蹲起": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squats"
+          }
+        }
+      }
+    },
+    "蹲起是根据大腿动作估算的，深浅都算，不准可以改。爬楼梯可能被算进去。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squats are estimated from how your thigh moves, and shallow ones count too. Fix the number if it's off. Climbing stairs may be counted."
+          }
+        }
+      }
+    },
+    "蹲起最多": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Most squats"
+          }
+        }
+      }
+    },
+    "轻颠": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Light"
           }
         }
       }

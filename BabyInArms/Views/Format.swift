@@ -19,4 +19,19 @@ enum Format {
             ? localized("\(Int(meters.rounded())) 米")
             : localized("\((meters / 1000).formatted(.number.precision(.fractionLength(1)))) 公里")
     }
+
+    /// Metres with one decimal, for how high the baby was lifted.
+    static func meters(_ value: Double) -> String {
+        localized("\(value.formatted(.number.precision(.fractionLength(1)))) 米")
+    }
+
+    static func degrees(_ value: Double) -> String {
+        "\(Int(value.rounded()))°"
+    }
+
+    /// About 3 m a floor. Nil below one floor, where the comparison means nothing.
+    static func floors(_ meters: Double) -> String? {
+        let floors = Int((meters / 3).rounded())
+        return floors >= 1 ? localized("相当于抱着宝宝爬了 \(floors) 层楼") : nil
+    }
 }

@@ -32,10 +32,20 @@ struct HomeView: View {
                 }
 
                 if !controller.sessions.isEmpty {
+                    Section {
+                        NavigationLink {
+                            TrendsView()
+                        } label: {
+                            Label("趋势", systemImage: "chart.bar.xaxis")
+                        }
+                    }
+
                     Section("记录") {
                         ForEach(controller.sessions) { session in
-                            Button { controller.finished = session } label: { SessionRow(session: session) }
-                                .foregroundStyle(.primary)
+                            Button { controller.finished = session } label: {
+                                SessionRow(session: session, hasRecord: !controller.records(of: session).isEmpty)
+                            }
+                            .foregroundStyle(.primary)
                         }
                         .onDelete { offsets in
                             let removed = offsets.map { controller.sessions[$0] }
@@ -70,11 +80,17 @@ struct HomeView: View {
 
 private struct SessionRow: View {
     let session: HoldSession
+    let hasRecord: Bool
     @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     var body: some View {
         HStack {
             Text(session.start, format: .dateTime.month().day().hour().minute())
+            if hasRecord {
+                Image(systemName: "rosette")
+                    .foregroundStyle(.yellow)
+                    .accessibilityLabel(Text("新纪录"))
+            }
             Spacer()
             Text(Format.duration(session.duration))
                 .foregroundStyle(.secondary)
