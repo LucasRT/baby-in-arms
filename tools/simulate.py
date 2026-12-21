@@ -23,14 +23,21 @@ def run(script, rng):
                 act = 0.75
                 flex = depth*math.sin(math.pi*ph/act)**2 if ph < act else 0
             elif kind == "walk": flex = 5 + depth*math.sin(2*math.pi*0.8*p)
+            elif kind == "shuffle": flex = 12 + 18*math.sin(2*math.pi*0.65*p)
+            elif kind == "slowwalk": flex = 5 + depth*math.sin(2*math.pi*0.65*p)
             elif kind == "stairs": flex = 28 + 32*math.sin(2*math.pi*0.7*p)
             elif kind == "sit": flex = 85*min(1, p/1.2, (secs-p)/1.2)
             elif kind == "sway": flex = 10*math.sin(2*math.pi*0.4*p)
             elif kind == "bounce": flex = 14*math.sin(2*math.pi*1.2*p)
             elif kind == "hand": base = rot((1,0,0), 65*(1 if g0[1]<0 else -1), g0)
             g = rot(ax, flex, base)
+            # Footsteps: a short jolt each time a foot lands, twice per stride.
+            cadence = {"walk": 1.6, "slowwalk": 1.3, "shuffle": 1.3, "stairs": 1.4}.get(kind)
+            jolt = abs(rng.gauss(0, 0.03))
+            if cadence and (p * cadence) % 1 < 2 / HZ / (1 / cadence):
+                jolt += rng.uniform(0.35, 0.8)
             g = tuple(c + rng.gauss(0, 0.03) for c in g)
-            d.process(g, t); t += 1/HZ
+            d.process(g, t, jolt); t += 1/HZ
     return d.count
 
 CASES = {
@@ -40,6 +47,10 @@ CASES = {
  "slow squats, 6 s each":    (8,  [("stand",6,0,0),("squat",48,8,75),("stand",5,0,0)]),
  "walk + squats + walk":     (15, [("walk",60,0,20),("squat",52,15,75),("walk",60,0,20)]),
  "start in hand, pocket it": (10, [("hand",8,0,0),("walk",20,0,18),("squat",40,10,75)]),
+ "20 light dips, 22 deg":    (20, [("stand",6,0,0),("squat",50,20,22),("stand",5,0,0)]),
+ "15 half squats, 40 deg":   (15, [("stand",6,0,0),("squat",40,15,40),("stand",5,0,0)]),
+ "slow shuffle, 5 min":      (0,  [("slowwalk",300,0,25)]),
+ "shuffle, small back swing": (0, [("shuffle",300,0,0)]),
  "10 min walking":           (0,  [("walk",600,0,22)]),
  "2 min stairs":             (0,  [("stand",6,0,0),("stairs",120,0,0)]),
  "sway and bounce":          (0,  [("stand",6,0,0),("sway",120,0,0),("bounce",120,0,0)]),

@@ -11,7 +11,7 @@ public struct Vector3: Equatable, Sendable {
         self.z = z
     }
 
-    var length: Double { (x * x + y * y + z * z).squareRoot() }
+    public var length: Double { (x * x + y * y + z * z).squareRoot() }
 
     /// Angle to another vector, in degrees.
     func angle(to other: Vector3) -> Double {

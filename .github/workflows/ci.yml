@@ -1,7 +1,7 @@
 name: CI
 on:
+  # Every branch, so work in progress gets compiled before it reaches main.
   push:
-    branches: [main]
   pull_request:
 permissions:
   contents: read

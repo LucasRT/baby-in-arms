@@ -2,14 +2,14 @@ import BabyInArmsCore
 import CoreMotion
 import Foundation
 
-/// Reads gravity at 25 Hz and feeds the squat detector.
+/// Reads gravity and user acceleration at 25 Hz and feeds the squat detector.
 @MainActor
 final class MotionReader {
     private let manager = CMMotionManager()
     private var detector = SquatDetector()
     private var hasData = false
-    private var onUpdate: ((Int) -> Void)?
-    private var recording: [(time: TimeInterval, gravity: Vector3)] = []
+    private var onUpdate: ((SquatSummary) -> Void)?
+    private var recording: [(time: TimeInterval, gravity: Vector3, accel: Vector3)] = []
     private var isRecording = false
     private var samples = 0
     private var firstTime: TimeInterval?
@@ -18,7 +18,7 @@ final class MotionReader {
     private var gapTotal: TimeInterval = 0
     private var startedAt = Date.now
 
-    func start(onUpdate: @escaping (Int) -> Void) {
+    func start(onUpdate: @escaping (SquatSummary) -> Void) {
         detector = SquatDetector()
         hasData = false
         recording = []
@@ -39,19 +39,21 @@ final class MotionReader {
         manager.startDeviceMotionUpdates(to: .main) { [weak self] motion, _ in
             guard let motion else { return }
             let gravity = Vector3(motion.gravity.x, motion.gravity.y, motion.gravity.z)
+            let a = motion.userAcceleration
+            let accel = Vector3(a.x, a.y, a.z)
             let time = motion.timestamp
-            MainActor.assumeIsolated { self?.handle(gravity, at: time) }
+            MainActor.assumeIsolated { self?.handle(gravity, accel, at: time) }
         }
     }
 
-    /// Returns the squat count, or nil when no motion data ever arrived.
-    func stop() -> Int? {
+    /// Returns what the squats added up to, or nil when no motion data ever arrived.
+    func stop() -> SquatSummary? {
         manager.stopDeviceMotionUpdates()
         onUpdate = nil
-        return hasData ? detector.count : nil
+        return hasData ? SquatSummary(reps: detector.reps) : nil
     }
 
-    private func handle(_ gravity: Vector3, at time: TimeInterval) {
+    private func handle(_ gravity: Vector3, _ accel: Vector3, at time: TimeInterval) {
         hasData = true
         samples += 1
         if firstTime == nil { firstTime = time }
@@ -60,9 +62,12 @@ final class MotionReader {
             gapTotal += time - last
         }
         lastTime = time
-        detector.process(gravity: gravity, at: time)
-        if isRecording { recording.append((time, gravity)) }
-        onUpdate?(detector.count)
+        let before = detector.count
+        detector.process(gravity: gravity, userAcceleration: accel.length, at: time)
+        if isRecording { recording.append((time, gravity, accel)) }
+        if detector.count != before || samples % 750 == 0 {
+            onUpdate?(SquatSummary(reps: detector.reps))
+        }
     }
 
     /// Plain-text report of what the sensors and the detector saw. Developer builds only.
@@ -80,7 +85,7 @@ final class MotionReader {
             "standing found after: \(d.standingFoundAfter.map { f1($0) + "s" } ?? "never")",
             "max tilt: \(f(d.maxTilt))°",
             "tilts: \(d.excursions), counted \(detector.count)",
-            "rejected: shallow \(d.tooShallow), fast \(d.tooFast), slow \(d.tooSlow)",
+            "rejected: shallow \(d.tooShallow), fast \(d.tooFast), slow \(d.tooSlow), walking \(d.walking)",
             "re-standing: \(d.resettles)",
         ]
         if !d.recentPeaks.isEmpty {
@@ -93,10 +98,14 @@ final class MotionReader {
     /// Writes the recording as CSV for tools/squat_detector.py.
     func exportRecording() -> URL? {
         guard let first = recording.first else { return nil }
-        var csv = "t,gx,gy,gz\n"
+        var csv = "t,gx,gy,gz,ax,ay,az\n"
         for row in recording {
             let g = row.gravity
-            csv += String(format: "%.3f,%.4f,%.4f,%.4f\n", row.time - first.time, g.x, g.y, g.z)
+            let a = row.accel
+            csv += String(
+                format: "%.3f,%.4f,%.4f,%.4f,%.4f,%.4f,%.4f\n",
+                row.time - first.time, g.x, g.y, g.z, a.x, a.y, a.z
+            )
         }
         recording = []
         let url = URL.temporaryDirectory

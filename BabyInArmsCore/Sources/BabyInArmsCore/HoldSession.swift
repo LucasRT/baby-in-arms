@@ -10,10 +10,13 @@ public struct HoldSession: Codable, Identifiable, Equatable, Hashable, Sendable 
     public var steps: Int?
     public var squats: Int?
     public var distanceMeters: Double?
+    /// How deep the squats were. Nil for sessions saved before levels existed.
+    public var levels: SquatSummary?
 
     public init(
         id: UUID = UUID(), start: Date, end: Date, babyKg: Double,
-        steps: Int? = nil, squats: Int? = nil, distanceMeters: Double? = nil
+        steps: Int? = nil, squats: Int? = nil, distanceMeters: Double? = nil,
+        levels: SquatSummary? = nil
     ) {
         self.id = id
         self.start = start
@@ -22,12 +25,33 @@ public struct HoldSession: Codable, Identifiable, Equatable, Hashable, Sendable 
         self.steps = steps
         self.squats = squats
         self.distanceMeters = distanceMeters
+        self.levels = levels
     }
 
     public var duration: TimeInterval { max(0, end.timeIntervalSince(start)) }
 
     /// False when the phone was probably on the nightstand: only the time is worth showing.
     public var hasMovement: Bool { (steps ?? 0) > 0 || (squats ?? 0) > 0 }
+
+    /// The level breakdown, only while it still adds up to `squats` (the parent can edit that).
+    public var matchingLevels: SquatSummary? {
+        guard let levels, levels.total == (squats ?? 0) else { return nil }
+        return levels
+    }
+
+    /// How far the baby was lifted in total, in metres.
+    public var liftMeters: Double? {
+        guard let squats else { return nil }
+        guard squats > 0 else { return 0 }
+        if let levels, levels.total > 0 {
+            // Scaled when the parent corrected the count by hand.
+            return levels.liftMeters * Double(squats) / Double(levels.total)
+        }
+        // Sessions from before levels only counted proper squats.
+        return Double(squats) * Self.oldSquatLift
+    }
+
+    static let oldSquatLift = 0.4
 }
 
 extension Sequence where Element == HoldSession {

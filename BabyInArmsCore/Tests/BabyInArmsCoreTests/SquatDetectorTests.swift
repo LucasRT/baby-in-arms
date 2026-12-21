@@ -34,7 +34,14 @@ final class SquatDetectorTests: XCTestCase {
     }
 
     func testIgnoresWalkingAndSwaying() {
-        XCTAssertEqual(count([(6, standing), (300, { 5 + 20 * sin(2 * .pi * 0.8 * $0) })]), 0)
+        var detector = SquatDetector()
+        for i in 0..<(25 * 300) {
+            let t = Double(i) / 25
+            let angle = (5 + 20 * sin(2 * .pi * 0.8 * t)) * .pi / 180
+            let landing = (t * 1.6).truncatingRemainder(dividingBy: 1) < 0.06 ? 0.6 : 0.02
+            detector.process(gravity: Vector3(0, -cos(angle), sin(angle)), userAcceleration: landing, at: t)
+        }
+        XCTAssertEqual(detector.count, 0)
         XCTAssertEqual(count([(6, standing), (120, { 12 * sin(2 * .pi * 0.4 * $0) })]), 0)
     }
 
@@ -55,7 +62,7 @@ final class SquatDetectorTests: XCTestCase {
         XCTAssertEqual(detector.count, 0)
     }
 
-    func testDiagnosticsExplainRejectedTilts() {
+    func testCountsLightDipsAndGradesThem() {
         var detector = SquatDetector()
         var time = 0.0
         func feed(_ seconds: Double, _ flex: (Double) -> Double) {
@@ -66,15 +73,30 @@ final class SquatDetectorTests: XCTestCase {
             }
         }
         feed(6, standing)
-        feed(12, squats(every: 3, depth: 32))
+        feed(25, squats(every: 2.5, depth: 24))
+        feed(20, squats(every: 4, depth: 45))
+        feed(20, squats(every: 4, depth: 85))
         feed(4, standing)
-        let d = detector.diagnostics
+        let summary = SquatSummary(reps: detector.reps)
+        XCTAssertEqual(summary.light, 10)
+        XCTAssertEqual(summary.half, 5)
+        XCTAssertEqual(summary.deep, 5)
+        XCTAssertEqual(summary.deepest, 80, accuracy: 6)
+    }
+
+    func testFootstepsAreNotDips() {
+        var detector = SquatDetector()
+        var time = 0.0
+        for i in 0..<(25 * 120) {
+            let t = Double(i) / 25
+            // Slow shuffle: the thigh swings like a light dip, but each foot lands with a jolt.
+            let angle = (12 + 18 * sin(2 * .pi * 0.65 * t)) * .pi / 180
+            let landing = (t * 1.3).truncatingRemainder(dividingBy: 1) < 0.06 ? 0.5 : 0.02
+            detector.process(gravity: Vector3(0, -cos(angle), sin(angle)), userAcceleration: landing, at: time)
+            time += 1.0 / 25
+        }
         XCTAssertEqual(detector.count, 0)
-        XCTAssertNotNil(d.standingFoundAfter)
-        XCTAssertEqual(d.tooShallow, 4)
-        XCTAssertEqual(d.excursions, 4)
-        // Smoothing trims the peak a little.
-        XCTAssertEqual(d.maxTilt, 29, accuracy: 4)
+        XCTAssertGreaterThan(detector.diagnostics.walking, 50)
     }
 
     /// From a real recording: squats start under a second after the phone is pocketed
