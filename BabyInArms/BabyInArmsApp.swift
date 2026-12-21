@@ -3,12 +3,14 @@ import SwiftUI
 @main
 struct BabyInArmsApp: App {
     @State private var controller = SessionController.shared
+    @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(controller)
                 .preferredColorScheme(.dark)
+                .environment(\.locale, language.locale)
         }
     }
 }

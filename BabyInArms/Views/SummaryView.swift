@@ -7,6 +7,8 @@ struct SummaryView: View {
     @Environment(SessionController.self) private var controller
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.parentKg) private var parentKg = 0.0
+    /// Read so that strings built outside `Text` redraw when the language changes.
+    @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     init(session: HoldSession) {
         _session = State(initialValue: session)
@@ -31,7 +33,7 @@ struct SummaryView: View {
                         LabeledContent("走了", value: walkText(steps: steps))
                     }
                     Stepper(value: squats, in: 0...999) {
-                        LabeledContent("深蹲", value: "约 \(session.squats ?? 0) 个")
+                        LabeledContent("深蹲", value: localized("约 \(session.squats ?? 0) 个"))
                     }
                 } footer: {
                     Text(session.hasMovement
@@ -41,10 +43,10 @@ struct SummaryView: View {
 
                 if let energy = EnergyEstimate(session: session, parentKg: parentKg) {
                     Section {
-                        LabeledContent("消耗", value: "约 \(energy.roundedKcal) 千卡")
-                        LabeledContent("相当于快走", value: "约 \(Int(energy.briskWalkMinutes.rounded())) 分钟")
+                        LabeledContent("消耗", value: localized("约 \(energy.roundedKcal) 千卡"))
+                        LabeledContent("相当于快走", value: localized("约 \(Int(energy.briskWalkMinutes.rounded())) 分钟"))
                         if let squats = session.squats, squats > 0 {
-                            LabeledContent("力量部分", value: "\(Format.kg(session.babyKg)) 负重深蹲 \(squats) 个")
+                            LabeledContent("力量部分", value: localized("\(Format.kg(session.babyKg)) 负重深蹲 \(squats) 个"))
                         }
                     } footer: {
                         Text("粗略估算，仅供留念，不是医疗或健身建议。")
@@ -78,7 +80,7 @@ struct SummaryView: View {
     }
 
     private func walkText(steps: Int) -> String {
-        guard let meters = session.distanceMeters, meters > 0 else { return "约 \(steps) 步" }
-        return "约 \(steps) 步，\(Format.distance(meters))"
+        guard let meters = session.distanceMeters, meters > 0 else { return localized("约 \(steps) 步") }
+        return localized("约 \(steps) 步，\(Format.distance(meters))")
     }
 }
