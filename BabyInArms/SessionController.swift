@@ -75,7 +75,7 @@ final class SessionController {
         UIApplication.shared.isIdleTimerDisabled = false
         recordingURL = motion.exportRecording()
         #if DEBUG
-        diagnostics = "locked-run ready: \(runsWhenLocked.map(String.init) ?? "unknown")\n"
+        diagnostics = "locked-run ready: \(runsWhenLocked.map { "\($0)" } ?? "unknown")\n"
             + motion.diagnosticsReport()
         #endif
         active = nil
