@@ -23,6 +23,8 @@ final class SessionController {
     var finished: HoldSession?
     /// CSV of the last session, only when sensor recording is switched on (debug builds).
     private(set) var recordingURL: URL?
+    /// What the sensors and the squat detector saw in the last session (debug builds).
+    private(set) var diagnostics: String?
 
     private let store = SessionStore()
     private let motion = MotionReader()
@@ -45,6 +47,7 @@ final class SessionController {
         active = ActiveSession(start: now, babyKg: AppSettings.babyKg, squats: nil, lastSeen: now)
         finished = nil
         recordingURL = nil
+        diagnostics = nil
         runsWhenLocked = nil
         saveCheckpoint()
 
@@ -71,6 +74,10 @@ final class SessionController {
         UIDevice.current.isProximityMonitoringEnabled = false
         UIApplication.shared.isIdleTimerDisabled = false
         recordingURL = motion.exportRecording()
+        #if DEBUG
+        diagnostics = "locked-run ready: \(runsWhenLocked.map(String.init) ?? "unknown")\n"
+            + motion.diagnosticsReport()
+        #endif
         active = nil
         store.saveActive(nil)
 

@@ -54,8 +54,17 @@ struct SummaryView: View {
                 }
 
                 #if DEBUG
-                if let url = controller.recordingURL {
-                    Section("开发") { ShareLink("导出传感器 CSV", item: url) }
+                if controller.recordingURL != nil || controller.diagnostics != nil {
+                    Section("开发") {
+                        if let report = controller.diagnostics {
+                            Text(report)
+                                .font(.caption.monospaced())
+                                .textSelection(.enabled)
+                        }
+                        if let url = controller.recordingURL {
+                            ShareLink("导出传感器 CSV", item: url)
+                        }
+                    }
                 }
                 #endif
             }

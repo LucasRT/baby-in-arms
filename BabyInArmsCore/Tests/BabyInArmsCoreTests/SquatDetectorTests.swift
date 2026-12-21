@@ -54,4 +54,26 @@ final class SquatDetectorTests: XCTestCase {
         detector.process(gravity: Vector3(0, -1, 0), at: 40)
         XCTAssertEqual(detector.count, 0)
     }
+
+    func testDiagnosticsExplainRejectedTilts() {
+        var detector = SquatDetector()
+        var time = 0.0
+        func feed(_ seconds: Double, _ flex: (Double) -> Double) {
+            for i in 0..<Int(seconds * 25) {
+                let angle = flex(Double(i) / 25) * .pi / 180
+                detector.process(gravity: Vector3(0, -cos(angle), sin(angle)), at: time)
+                time += 1.0 / 25
+            }
+        }
+        feed(6, standing)
+        feed(12, squats(every: 3, depth: 32))
+        feed(4, standing)
+        let d = detector.diagnostics
+        XCTAssertEqual(detector.count, 0)
+        XCTAssertNotNil(d.standingFoundAfter)
+        XCTAssertEqual(d.tooShallow, 4)
+        XCTAssertEqual(d.excursions, 4)
+        // Smoothing trims the peak a little.
+        XCTAssertEqual(d.maxTilt, 29, accuracy: 4)
+    }
 }

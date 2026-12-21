@@ -5,7 +5,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.babyKg) private var babyKg = 0.0
     @AppStorage(SettingsKey.parentKg) private var parentKg = 0.0
-    @AppStorage(SettingsKey.recordSensors) private var recordSensors = false
+    @AppStorage(SettingsKey.recordSensors) private var recordSensors = true
     @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     var body: some View {

@@ -32,6 +32,28 @@ public struct SquatDetector: Sendable {
 
     public private(set) var count = 0
 
+    /// Why tilts did or did not count. For tuning only; never shown in release builds.
+    public struct Diagnostics: Sendable, Equatable {
+        /// Seconds from the first sample until a standing reference was found. Nil if never.
+        public var standingFoundAfter: TimeInterval?
+        /// Largest tilt from standing seen at any point, in degrees.
+        public var maxTilt = 0.0
+        /// Tilts that went past `upAngle` and came back.
+        public var excursions = 0
+        public var tooShallow = 0
+        public var tooFast = 0
+        public var tooSlow = 0
+        /// Times a new position became the standing reference.
+        public var resettles = 0
+        /// Peak tilt of the last few excursions, in degrees, newest last.
+        public var recentPeaks: [Double] = []
+        /// Length of the last few excursions, in seconds, newest last.
+        public var recentLengths: [Double] = []
+    }
+
+    public private(set) var diagnostics = Diagnostics()
+    private var firstTime: TimeInterval?
+
     private let config: Config
     private var baseline: Vector3?
     private var track: Track?
@@ -53,6 +75,7 @@ public struct SquatDetector: Sendable {
     /// Feed one gravity sample. Returns true when a squat has just been completed.
     @discardableResult
     public mutating func process(gravity g: Vector3, at time: TimeInterval) -> Bool {
+        if firstTime == nil { firstTime = time }
         guard var s = track, time - s.time <= config.maxGap else {
             track = Track(time: time, fast: g, slow: g, candidate: g)
             return false
@@ -73,16 +96,21 @@ public struct SquatDetector: Sendable {
         }
 
         guard let standing = baseline else {
-            if s.settled >= config.firstSettle { baseline = s.slow }
+            if s.settled >= config.firstSettle {
+                baseline = s.slow
+                diagnostics.standingFoundAfter = time - (firstTime ?? time)
+            }
             return false
         }
         if s.settled >= config.resettle, s.slow.angle(to: standing) > config.upAngle {
             baseline = s.slow
             s.repStart = nil
+            diagnostics.resettles += 1
             return false
         }
 
         let tilt = s.fast.angle(to: standing)
+        diagnostics.maxTilt = max(diagnostics.maxTilt, tilt)
         guard tilt < config.upAngle else {
             if s.repStart == nil {
                 s.repStart = time
@@ -98,9 +126,23 @@ public struct SquatDetector: Sendable {
             finished = s.peak >= config.downAngle
                 && length >= config.minRep && length <= config.maxRep
             s.repStart = nil
+            note(peak: s.peak, length: length)
         }
         baseline = standing.eased(to: g, dt: dt, tau: config.drift)
         if finished { count += 1 }
         return finished
+    }
+
+    private mutating func note(peak: Double, length: TimeInterval) {
+        diagnostics.excursions += 1
+        if peak < config.downAngle {
+            diagnostics.tooShallow += 1
+        } else if length < config.minRep {
+            diagnostics.tooFast += 1
+        } else if length > config.maxRep {
+            diagnostics.tooSlow += 1
+        }
+        diagnostics.recentPeaks = Array((diagnostics.recentPeaks + [peak]).suffix(12))
+        diagnostics.recentLengths = Array((diagnostics.recentLengths + [length]).suffix(12))
     }
 }
