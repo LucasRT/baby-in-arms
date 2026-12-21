@@ -4,6 +4,8 @@ import SwiftUI
 struct HomeView: View {
     @Environment(SessionController.self) private var controller
     @AppStorage(SettingsKey.babyKg) private var babyKg = 0.0
+    /// Read so that strings built outside `Text` redraw when the language changes.
+    @AppStorage(SettingsKey.language) private var language = AppLanguage.system
     @State private var showsSettings = false
 
     var body: some View {
@@ -54,7 +56,7 @@ struct HomeView: View {
 
     private var monthTotal: String {
         let total = controller.sessions.inMonth(of: .now).totalDuration
-        return total > 0 ? Format.duration(total) : "还没有记录"
+        return total > 0 ? Format.duration(total) : localized("还没有记录")
     }
 
     private func start() {
@@ -68,6 +70,7 @@ struct HomeView: View {
 
 private struct SessionRow: View {
     let session: HoldSession
+    @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     var body: some View {
         HStack {

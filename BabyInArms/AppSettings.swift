@@ -4,6 +4,7 @@ enum SettingsKey {
     static let babyKg = "babyKg"
     static let parentKg = "parentKg"
     static let recordSensors = "recordSensors"
+    static let language = "language"
 }
 
 enum AppSettings {

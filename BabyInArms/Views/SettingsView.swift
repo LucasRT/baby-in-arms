@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.babyKg) private var babyKg = 0.0
     @AppStorage(SettingsKey.parentKg) private var parentKg = 0.0
     @AppStorage(SettingsKey.recordSensors) private var recordSensors = false
+    @AppStorage(SettingsKey.language) private var language = AppLanguage.system
 
     var body: some View {
         NavigationStack {
@@ -19,6 +20,13 @@ struct SettingsView: View {
                     WeightField(title: "你的体重（可不填）", value: $parentKg)
                 } footer: {
                     Text("只用来估算热量。不填就不显示热量。")
+                }
+                Section {
+                    Picker("语言", selection: $language) {
+                        ForEach(AppLanguage.allCases) { option in
+                            option.name.tag(option)
+                        }
+                    }
                 }
                 Section {
                     Text("所有数据只存在这部手机上，不上传。")
@@ -53,7 +61,7 @@ struct SettingsView: View {
 
 /// Parses on every keystroke: the decimal pad has no return key to commit a formatted field.
 private struct WeightField: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var value: Double
     @State private var text = ""
 
