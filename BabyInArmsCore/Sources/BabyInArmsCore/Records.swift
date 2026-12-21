@@ -33,7 +33,8 @@ extension Sequence where Element == HoldSession {
            deepest > earlier.compactMap(\.matchingLevels?.deepest).max() ?? 0 {
             found.append(.deepest)
         }
-        if let lift = session.liftMeters, lift > 0, lift > earlier.compactMap(\.liftMeters).max() ?? 0 {
+        if session.duration >= HoldRecords.shortestCounted,
+           let lift = session.liftMeters, lift > 0, lift > earlier.compactMap(\.liftMeters).max() ?? 0 {
             found.append(.highestLift)
         }
         return found
@@ -43,8 +44,9 @@ extension Sequence where Element == HoldSession {
 public enum HoldRecords {
     /// Sessions needed before records mean anything.
     public static let minimumHistory = 3
-    /// Shorter sessions are taps by mistake or tests, not a quick bedtime.
-    public static let shortestCounted: TimeInterval = 3 * 60
+    /// Sessions shorter than this can't set the quickest or highest-lift record: they are taps by
+    /// mistake or tests, not a bedtime. 1 minute while testing; Lucas wants 5 before release.
+    public static let shortestCounted: TimeInterval = 1 * 60
 }
 
 extension HoldRecords {
@@ -61,7 +63,8 @@ extension HoldRecords {
         }
         let deepest = sessions.max { ($0.matchingLevels?.deepest ?? 0) < ($1.matchingLevels?.deepest ?? 0) }
         if let s = deepest, (s.matchingLevels?.deepest ?? 0) > 0 { result.append(RecordHolder(record: .deepest, session: s)) }
-        if let s = sessions.max(by: { ($0.liftMeters ?? 0) < ($1.liftMeters ?? 0) }), (s.liftMeters ?? 0) > 0 {
+        let lifted = sessions.filter { $0.duration >= shortestCounted }
+        if let s = lifted.max(by: { ($0.liftMeters ?? 0) < ($1.liftMeters ?? 0) }), (s.liftMeters ?? 0) > 0 {
             result.append(RecordHolder(record: .highestLift, session: s))
         }
         return result

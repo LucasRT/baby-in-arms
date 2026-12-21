@@ -82,8 +82,8 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual((history + [long]).records(setBy: long), [.longest, .mostSquats, .highestLift])
         let quick = held(3, minutes: 12)
         XCTAssertEqual((history + [quick]).records(setBy: quick), [.shortest])
-        let mistake = held(3, minutes: 1)
-        XCTAssertEqual((history + [mistake]).records(setBy: mistake), [])
+        let mistake = held(3, minutes: 0.5, squats: 20)
+        XCTAssertEqual((history + [mistake]).records(setBy: mistake), [.mostSquats])
     }
 
     func testWeekTrendAveragesDaysWithData() {
