@@ -26,6 +26,8 @@ public struct SquatDetector: Sendable {
         public var drift = 10.0
         /// A longer hole in the data resets the tracking.
         public var maxGap = 1.0
+        /// Time standing still before a squat can start, so pocketing the phone is not a rep.
+        public var arm = 0.3
 
         public init() {}
     }
@@ -66,6 +68,9 @@ public struct SquatDetector: Sendable {
         var settled = 0.0
         var repStart: TimeInterval?
         var peak = 0.0
+        var standingFor = 0.0
+        var armed = false
+        var guessUp = 0.0
     }
 
     public init(config: Config = Config()) {
@@ -95,16 +100,22 @@ public struct SquatDetector: Sendable {
             s.settled = 0
         }
 
-        guard let standing = baseline else {
-            if s.settled >= config.firstSettle {
-                baseline = s.slow
-                diagnostics.standingFoundAfter = time - (firstTime ?? time)
-            }
-            return false
-        }
-        if s.settled >= config.resettle, s.slow.angle(to: standing) > config.upAngle {
+        // Until the phone has settled long enough to learn the real standing pose, guess it:
+        // in a front pocket the phone lies along the thigh, so standing puts gravity along its
+        // long axis. Real squats often start within a second of pocketing the phone.
+        let up = s.fast.y >= 0 ? 1.0 : -1.0
+        if baseline == nil, s.settled >= config.firstSettle {
             baseline = s.slow
-            s.repStart = nil
+            diagnostics.standingFoundAfter = time - (firstTime ?? time)
+        }
+        if baseline == nil, up != s.guessUp {
+            s.guessUp = up
+            disarm(&s)
+        }
+        let standing = baseline ?? Vector3(0, up, 0)
+        if baseline != nil, s.settled >= config.resettle, s.slow.angle(to: standing) > config.upAngle {
+            baseline = s.slow
+            disarm(&s)
             diagnostics.resettles += 1
             return false
         }
@@ -112,6 +123,8 @@ public struct SquatDetector: Sendable {
         let tilt = s.fast.angle(to: standing)
         diagnostics.maxTilt = max(diagnostics.maxTilt, tilt)
         guard tilt < config.upAngle else {
+            s.standingFor = 0
+            guard s.armed else { return false }
             if s.repStart == nil {
                 s.repStart = time
                 s.peak = tilt
@@ -119,6 +132,8 @@ public struct SquatDetector: Sendable {
             s.peak = max(s.peak, tilt)
             return false
         }
+        s.standingFor += dt
+        if s.standingFor >= config.arm { s.armed = true }
 
         var finished = false
         if let start = s.repStart {
@@ -128,9 +143,15 @@ public struct SquatDetector: Sendable {
             s.repStart = nil
             note(peak: s.peak, length: length)
         }
-        baseline = standing.eased(to: g, dt: dt, tau: config.drift)
+        if baseline != nil { baseline = standing.eased(to: g, dt: dt, tau: config.drift) }
         if finished { count += 1 }
         return finished
+    }
+
+    private func disarm(_ s: inout Track) {
+        s.repStart = nil
+        s.armed = false
+        s.standingFor = 0
     }
 
     private mutating func note(peak: Double, length: TimeInterval) {

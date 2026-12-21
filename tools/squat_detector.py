@@ -24,6 +24,7 @@ class Config:
     resettle: float = 10.0         # seconds in a new position before it becomes the reference
     drift: float = 10.0            # seconds, slow tracking of the standing reference
     max_gap: float = 1.0           # a longer hole in the data resets the tracking
+    arm: float = 0.3               # seconds standing before a squat can start
 
 
 def unit(v):
@@ -55,6 +56,12 @@ class SquatDetector:
         self.settled = 0.0
         self.rep_start = None
         self.peak = 0.0
+        self.standing_for = 0.0
+        self.armed = False
+        self.guess_up = 0.0
+
+    def _disarm(self):
+        self.rep_start, self.armed, self.standing_for = None, False, 0.0
 
     def process(self, g, t):
         """Feed one sample. Returns True when a squat has just been completed."""
@@ -76,25 +83,38 @@ class SquatDetector:
         else:
             self.candidate, self.settled = self.slow, 0.0
 
-        if self.baseline is None:
-            if self.settled >= c.first_settle:
-                self.baseline = self.slow
-            return False
-        if self.settled >= c.resettle and angle(self.slow, self.baseline) > c.up_angle:
-            self.baseline, self.rep_start = self.slow, None
+        # Until the real standing pose is learned, guess it: phone along the thigh.
+        up = 1.0 if self.fast[1] >= 0 else -1.0
+        if self.baseline is None and self.settled >= c.first_settle:
+            self.baseline = self.slow
+        if self.baseline is None and up != self.guess_up:
+            self.guess_up = up
+            self._disarm()
+        standing = self.baseline if self.baseline is not None else (0.0, up, 0.0)
+        if (self.baseline is not None and self.settled >= c.resettle
+                and angle(self.slow, standing) > c.up_angle):
+            self.baseline = self.slow
+            self._disarm()
             return False
 
-        tilt = angle(self.fast, self.baseline)
+        tilt = angle(self.fast, standing)
         if tilt < c.up_angle:
+            self.standing_for += dt
+            if self.standing_for >= c.arm:
+                self.armed = True
             done = False
             if self.rep_start is not None:
                 length = t - self.rep_start
                 done = self.peak >= c.down_angle and c.min_rep <= length <= c.max_rep
                 self.rep_start = None
-            self.baseline = ema(self.baseline, g, dt, c.drift)
+            if self.baseline is not None:
+                self.baseline = ema(self.baseline, g, dt, c.drift)
             if done:
                 self.count += 1
             return done
+        self.standing_for = 0.0
+        if not self.armed:
+            return False
         if self.rep_start is None:
             self.rep_start, self.peak = t, tilt
         self.peak = max(self.peak, tilt)

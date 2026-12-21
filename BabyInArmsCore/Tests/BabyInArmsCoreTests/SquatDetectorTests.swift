@@ -76,4 +76,30 @@ final class SquatDetectorTests: XCTestCase {
         // Smoothing trims the peak a little.
         XCTAssertEqual(d.maxTilt, 29, accuracy: 4)
     }
+
+    /// From a real recording: squats start under a second after the phone is pocketed
+    /// (upside down), with well under a second of standing between them.
+    func testCountsSquatsRightAfterPocketing() {
+        let standing = Vector3(0.1, 0.99, 0.07)
+        let bottom = Vector3(0.28, 0.11, 0.95)
+        var detector = SquatDetector()
+        var time = 0.0
+        func feed(_ seconds: Double, _ pose: (Double) -> Vector3) {
+            for i in 0..<Int(seconds * 25) {
+                detector.process(gravity: pose(Double(i) / 25), at: time)
+                time += 1.0 / 25
+            }
+        }
+        func blend(_ a: Vector3, _ b: Vector3, _ k: Double) -> Vector3 {
+            Vector3(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k)
+        }
+        // Taking the phone out of the hand and turning it over into the pocket.
+        feed(3.2) { blend(Vector3(0.26, -0.47, -0.85), Vector3(-0.9, 0.3, -0.2), min(1, $0 / 1.4)) }
+        feed(0.8) { _ in standing }
+        for _ in 0..<5 {
+            feed(2.4) { blend(standing, bottom, pow(sin(.pi * $0 / 2.4), 2)) }
+            feed(0.7) { _ in standing }
+        }
+        XCTAssertEqual(detector.count, 5)
+    }
 }
